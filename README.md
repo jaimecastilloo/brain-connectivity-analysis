@@ -1,47 +1,39 @@
-# Análisis de Conectividad Cerebral – Exploración Estadística
+# Brain connectivity under uncertainty
 
-Este repositorio contiene los **scripts en Python** y los **resultados** asociados al análisis estadístico y la visualización de tractografía cerebral, en el contexto de un estudio de conectividad estructural.
+How much do the results of a brain-mapping software change when you change its settings, and does a smarter way of sampling those settings give a more stable answer?
 
-## 📂 Estructura del repositorio
+This is the analysis code and results of my bachelor's thesis at Universidad Politécnica de Madrid (July 2025). I ran 5,000 simulations in [DSI Studio](https://github.com/frankyeh/DSI-Studio), varying three input settings, and compared two sampling methods: simple random sampling (SRS) and Latin Hypercube Sampling (LHS).
 
-resultados/ # Resultados organizados por apartados del análisis (capítulo 6)
+![90% range by output and sampling method](resultados/6_4_incertidumbre/rango_90_relativo_normalizado.png)
 
-scripts/ # Scripts en Python para generar los resultados
+## Main results
 
-- **6_1_descriptiva**: estadísticas descriptivas globales (boxplots, histogramas, curtosis, asimetría, outliers).  
-- **6_2_entrada_salida**: relación entre parámetros de entrada y outputs globales (correlaciones, scatter plots, regresiones, colinealidad).  
-- **6_3_sensibilidad**: análisis de sensibilidad mediante PRCC y Random Forest.  
-- **6_4_incertidumbre**: propagación de incertidumbres y visualización de rangos.  
-- **6_5_por_celda**: análisis por conexión individual (matrices de medias, desviaciones, CV; histogramas por conexión).  
-- **6_6_extremos**: estudio de casos extremos (máximos y mínimos de parámetros) y comparación de matrices.  
-- **6_7_espacio**: exploración del espacio de muestreo (representaciones 1D, 2D y 3D).  
+| Question | Result |
+| --- | --- |
+| Is LHS less dispersed than SRS? | Yes for the total number of fibers: the 90% interpercentile range is 17% narrower (363k against 438k). For the other outputs the reduction is smaller. |
+| Which setting matters most? | The FA threshold. In linear regressions it explains 75% to 85% of the variance in the number of fibers and in mean connectivity. |
+| Do two different methods agree on that? | Yes. Partial rank correlation (PRCC) and Random Forest importance both put the FA threshold first. |
 
-Los **scripts** reproducen cada apartado del análisis y generan automáticamente tablas (`.csv`) y figuras (`.png`) dentro de las carpetas correspondientes.
+## How it was done
 
----
+- 50 replications of 50 simulations for each sampling method: 2,500 with SRS and 2,500 with LHS
+- Python scripts that generate the settings, launch DSI Studio in batches through PowerShell, check that every output exists and collect the metrics
+- About 38 hours of computing and 475 GB of output on one personal computer
 
-## ▶️ Ejecución
+## What is in this repository
 
-1. Clonar el repositorio o descargar el contenido:  
-   ```bash
-   git clone https://github.com/jaimecastilloo/brain-connectivity-analysis.git
-   cd brain-connectivity-analysis
+| Folder | Content |
+| --- | --- |
+| `scripts/` | Statistical analysis: descriptive statistics, regressions, sensitivity, uncertainty, per-connection metrics |
+| `resultados/` | Tables (`.csv`) and figures (`.png`) produced by the scripts, numbered by thesis chapter |
 
-2. Instalar las dependencias principales (Python 3.8+):
-   ```bash
-   pip install numpy pandas matplotlib seaborn scikit-learn
+Folder and variable names are in Spanish, as in the thesis.
 
-4. Ejecutar los scripts desde la carpeta scripts/.
-   ```bash
-   python scripts/6_1_descriptiva.py
+## Limits
 
-Cada script genera automáticamente los gráficos y tablas en su subcarpeta de resultados/.
+- One subject from the Human Connectome Project, so the results describe this software and this brain, not the population.
+- The scripts read the summary tables of the simulations, which are not included here. The published tables and figures can be inspected, but the scripts will not run from a fresh copy.
 
-## 📊 Contenido destacado
-- Boxplots e histogramas comparativos (SRS vs LHS).
-- Correlaciones de Pearson y Spearman entre parámetros y outputs.
-- Regresiones lineales y análisis de colinealidad.
-- Análisis de sensibilidad mediante PRCC y Random Forest.
-- Propagación de incertidumbres.
-- Mapas de calor y métricas por conexión.
-- Exploración del espacio de parámetros en 1D, 2D y 3D.
+## License
+
+MIT
